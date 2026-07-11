@@ -1,0 +1,30 @@
+from telegram import Update
+from telegram.ext import Application, CommandHandler, ContextTypes
+
+TOKEN =Your token was replaced with a new one. You can use this token to access HTTP API:
+8984391197:AAGo1WHP6MXwdslC8jXcmlU9WtXe0TiBdrw
+
+async def ban(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not update.message.reply_to_message:
+        await update.message.reply_text("روی پیام کاربر ریپلای کن و /ban بزن")
+        return
+
+    admins = await update.effective_chat.get_administrators()
+    admin_ids = [a.user.id for a in admins]
+
+    if update.effective_user.id not in admin_ids:
+        await update.message.reply_text("❌ فقط ادمین‌ها اجازه دارند")
+        return
+
+    user_id = update.message.reply_to_message.from_user.id
+
+    await update.effective_chat.ban_member(user_id)
+
+    await update.message.reply_text("✅ کاربر حذف شد")
+
+
+app = Application.builder().token(TOKEN).build()
+
+app.add_handler(CommandHandler("ban", ban))
+
+app.run_polling()
